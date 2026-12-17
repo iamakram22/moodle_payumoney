@@ -24,8 +24,6 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-require_once(__DIR__ . '/../message/lib.php');
-
 $messageproviders = array(
     'payumoney_enrolment' => array(),
 );

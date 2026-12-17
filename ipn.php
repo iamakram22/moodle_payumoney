@@ -15,41 +15,39 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Listens for Instant Payment Notification from Authorize.net
- *
- * This script waits for Payment notification from Authorize.net, 
- * then it sets up the enrolment for that user.
+ * Receives the PayU Money success/failure POST and stores it for verification.
  *
  * @package    enrol_payumoney
  * @copyright  2017 Exam Tutor, Venkatesan R Iyengar
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-// Disable moodle specific debug messages and any errors in output,
-// comment out when debugging or better look into error log!
 define('NO_DEBUG_DISPLAY', true);
+define('NO_MOODLE_COOKIES', true);
 
 require("../../config.php");
-require_once("lib.php");
-require_once($CFG->libdir.'/deprecatedlib.php'); // eventslib.php is deprecated
-require_once($CFG->libdir.'/enrollib.php');
-require_once($CFG->libdir . '/filelib.php');
 
-global $DB, $CFG;
+global $DB;
 
-if (empty($_POST) or !empty($_GET)) {
-    print_error("Sorry, you can not use the script that way."); die;
+// PayU sends POST on success and may redirect with GET on cancel/failure.
+$data = array_merge($_GET, $_POST);
+if (empty($data)) {
+    http_response_code(400);
+    echo 'Invalid request';
+    exit;
 }
 
-$enrolpayumoney = new stdClass();
-$enrolpayumoney->auth_json = json_encode($_POST);
-$enrolpayumoney->timeupdated = time();
-//print_r($enrolpayumoney);
+$json = json_encode($data);
+if ($json === false) {
+    http_response_code(400);
+    echo 'Invalid payload';
+    exit;
+}
 
-$ret1 = $DB->insert_record("enrol_payumoney", $enrolpayumoney, true);
+$record = new stdClass();
+$record->auth_json = $json;
+$record->timeupdated = time();
 
+$id = $DB->insert_record('enrol_payumoney', $record, true);
 
-echo '<script type="text/javascript">
-     window.location.href="'.$CFG->wwwroot.'/enrol/payumoney/update.php?id='.$ret1.'";
-     </script>';
-die;
+redirect(new moodle_url('/enrol/payumoney/update.php', ['id' => $id]));

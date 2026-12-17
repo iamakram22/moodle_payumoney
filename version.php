@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Authorize.net enrolment plugin version specification.
+ * PayU Money enrolment plugin version information.
  *
  * @package    enrol_payumoney
  * @copyright  2017 Exam Tutor, Venkatesan R Iyengar
@@ -24,9 +24,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version   = 2015061501;
+$plugin->version   = 2026120300;
 $plugin->requires  = 2013051401;
 $plugin->component = 'enrol_payumoney';
-$plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '2.5 (Build: 20150610)';
-$plugin->cron      = 60;
+$plugin->release   = '2.5-patched (20261203)';

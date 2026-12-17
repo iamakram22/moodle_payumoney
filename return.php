@@ -15,19 +15,18 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * PayUMoney.com utility script
+ * PayU Money return page.
  *
- * @package    enrol_authorizedotnet
+ * @package    enrol_payumoney
  * @copyright  2015 Dualcube, Moumita Ray, Parthajeet Chakraborty
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
 require("../../config.php");
-require_once("$CFG->dirroot/enrol/payumoney/lib.php");
 
 $id = required_param('id', PARAM_INT);
 
-if (!$course = $DB->get_record("course", array("id" => $id))) {
+if (!$course = $DB->get_record('course', ['id' => $id])) {
     redirect($CFG->wwwroot);
 }
 
@@ -43,15 +42,14 @@ if (!empty($SESSION->wantsurl)) {
     $destination = "$CFG->wwwroot/course/view.php?id=$course->id";
 }
 
-$fullname = format_string($course->fullname, true, array('context' => $context));
+$fullname = format_string($course->fullname, true, ['context' => $context]);
 
 if (is_enrolled($context, null, '', true)) {
     redirect($destination, get_string('paymentthanks', '', $fullname));
-} else {
-    $PAGE->set_url($destination);
-    echo $OUTPUT->header();
-    $a = new stdClass();
-    $a->teacher = get_string('defaultcourseteacher');
-    $a->fullname = $fullname;
-    notice(get_string('paymentsorry', '', $a), $destination);
 }
+
+$a = new stdClass();
+$a->teacher = get_string('defaultcourseteacher');
+$a->fullname = $fullname;
+
+redirect($destination, get_string('paymentsorry', '', $a), null, \core\output\notification::NOTIFY_ERROR);

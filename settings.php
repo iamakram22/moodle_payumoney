@@ -37,6 +37,21 @@ if ($ADMIN->fulltree) {
                    'Copy API Merchant Salt from merchant account & paste here', '', PARAM_RAW));
     $settings->add(new admin_setting_configcheckbox('enrol_payumoney/checkproductionmode',
                    get_string('checkproductionmode', 'enrol_payumoney'), '', 0));
+
+    // Which user field supplies the 10-digit phone number sent to PayU.
+    require_once($CFG->dirroot . '/user/profile/lib.php');
+    $phonefields = [
+        'phone1' => 'Phone 1',
+        'phone2' => 'Phone 2',
+    ];
+    foreach (profile_get_custom_fields() as $profilefield) {
+        $phonefields['profile_field_' . $profilefield->shortname] =
+            format_string($profilefield->name, true, ['context' => context_system::instance()]);
+    }
+    $settings->add(new admin_setting_configselect('enrol_payumoney/phonesource',
+                   get_string('phonesource', 'enrol_payumoney'),
+                   get_string('phonesource_desc', 'enrol_payumoney'), 'phone1', $phonefields));
+
     $settings->add(new admin_setting_configcheckbox('enrol_payumoney/mailstudents',
                    get_string('mailstudents', 'enrol_payumoney'), '', 0));
     $settings->add(new admin_setting_configcheckbox('enrol_payumoney/mailteachers',
